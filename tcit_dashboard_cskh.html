@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Chất lượng Dịch vụ · TCIT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<style>
+  :root{
+    --navy-950:#071A2C;
+    --navy-900:#0A2540;
+    --navy-800:#143A5C;
+    --navy-700:#1E4E76;
+    --cyan:#17A9C9;
+    --cyan-soft:#CDEFF6;
+    --orange:#E8630A;
+    --orange-soft:#FCE1CE;
+    --bg:#F3F6F9;
+    --card:#FFFFFF;
+    --line:#E2E8F0;
+    --ink:#1C2B3A;
+    --ink-soft:#5B6B7C;
+    --ink-faint:#93A2B1;
+    --ok:#1E9E6B;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 24px 64px;}
+
+  /* ---------- HEADER ---------- */
+  header{
+    background:linear-gradient(115deg,var(--navy-950) 0%,var(--navy-900) 55%,var(--navy-800) 100%);
+    border-radius:20px;
+    padding:30px 34px;
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+    margin-bottom:22px;
+  }
+  header::after{
+    content:"";
+    position:absolute; right:-40px; top:-60px;
+    width:280px;height:280px;
+    background:radial-gradient(circle,rgba(23,169,201,0.35) 0%,rgba(23,169,201,0) 70%);
+  }
+  .head-top{display:flex;align-items:center;justify-content:space-between;gap:20px;position:relative;z-index:1;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:14px;}
+  .brand svg{flex-shrink:0;}
+  .brand-text .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;
+    color:var(--cyan);text-transform:uppercase;margin-bottom:4px;
+  }
+  .brand-text h1{
+    font-family:'Oswald',sans-serif;font-weight:600;font-size:26px;
+    margin:0;letter-spacing:.01em;line-height:1.15;
+  }
+  .brand-text p{margin:4px 0 0;color:#B9C6D4;font-size:13.5px;}
+  .date-badge{
+    font-family:'IBM Plex Mono',monospace;
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.18);
+    padding:10px 16px;border-radius:10px;font-size:13px;color:#fff;
+    text-align:right;
+  }
+  .date-badge b{display:block;font-size:16px;color:var(--cyan);font-weight:600;}
+
+  /* ---------- KPI ---------- */
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+  .kpi{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:18px 20px;position:relative;
+  }
+  .kpi .label{font-size:12px;color:var(--ink-soft);font-weight:600;text-transform:uppercase;letter-spacing:.05em;}
+  .kpi .value{font-family:'Oswald',sans-serif;font-size:34px;font-weight:600;margin-top:6px;color:var(--navy-900);}
+  .kpi .sub{font-size:12.5px;color:var(--ink-faint);margin-top:4px;}
+  .kpi .tag{
+    position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:9px;
+    display:flex;align-items:center;justify-content:center;background:var(--cyan-soft);
+  }
+  .kpi.warn .tag{background:var(--orange-soft);}
+
+  /* ---------- SIGNATURE RAIL ---------- */
+  .rail-card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:22px 26px 18px;margin-bottom:22px;
+  }
+  .rail-card h2{margin:0 0 2px;font-family:'Oswald',sans-serif;font-size:17px;font-weight:600;color:var(--navy-900);}
+  .rail-card .rail-sub{font-size:12.5px;color:var(--ink-faint);margin-bottom:20px;}
+  .rail{position:relative;height:74px;margin:0 4px;}
+  .rail-track{
+    position:absolute;left:0;right:0;top:38px;height:4px;
+    background:repeating-linear-gradient(90deg,var(--navy-800) 0 10px, transparent 10px 16px);
+    border-radius:2px;
+  }
+  .rail-hour{position:absolute;top:50px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);transform:translateX(-50%);}
+  .rail-dot{position:absolute;top:28px;width:16px;height:16px;border-radius:4px;transform:translateX(-50%) rotate(45deg);border:2px solid #fff;box-shadow:0 1px 3px rgba(10,37,64,.25);cursor:default;}
+  .rail-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;}
+  .rail-legend span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft);}
+  .rail-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;}
+
+  /* ---------- CHART GRID ---------- */
+  .grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-bottom:16px;}
+  .grid2b{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;}
+  .card h3{margin:0 0 2px;font-family:'Oswald',sans-serif;font-size:15.5px;font-weight:600;color:var(--navy-900);}
+  .card .card-sub{font-size:12px;color:var(--ink-faint);margin-bottom:14px;}
+  .chart-box{position:relative;height:230px;}
+  .chart-box.tall{height:270px;}
+
+  /* ---------- TABLE ---------- */
+  .table-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px 8px;margin-bottom:16px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead th{
+    text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--ink-faint);font-weight:700;padding:9px 10px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:var(--card);z-index:1;
+  }
+  tbody td{padding:10px 10px;border-bottom:1px solid #EEF2F6;color:var(--ink);}
+  tbody tr:hover{background:#FAFCFE;}
+  td.mono, th.mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);}
+  .pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+  .pill-CS{background:#E4EEFF;color:#2456C9;}
+  .pill-OC{background:var(--cyan-soft);color:#0E7A93;}
+  .pill-TVTH{background:#EAE4FF;color:#6B3FD1;}
+  .pill-HQ{background:var(--orange-soft);color:#B84B06;}
+  .pill-Chua{background:#EDEFF2;color:#6B7686;}
+
+  footer{
+    text-align:center;color:var(--ink-faint);font-size:12px;padding:18px 0 4px;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+
+  @media (max-width:860px){
+    .kpi-row{grid-template-columns:repeat(2,1fr);}
+    .grid2, .grid2b{grid-template-columns:1fr;}
+    .head-top{flex-direction:column;align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="head-top">
+      <div class="brand">
+        <svg width="46" height="46" viewBox="0 0 46 46" fill="none">
+          <rect width="46" height="46" rx="12" fill="rgba(255,255,255,0.08)"/>
+          <path d="M9 30h28M9 30l3-11h22l3 11" stroke="#17A9C9" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="14" y="14" width="6" height="6" rx="1" fill="#E8630A"/>
+          <rect x="21" y="14" width="6" height="6" rx="1" fill="#fff"/>
+          <rect x="28" y="14" width="4" height="6" rx="1" fill="#17A9C9"/>
+        </svg>
+        <div class="brand-text">
+          <div class="eyebrow">TCIT · Trung tâm Chăm sóc Khách hàng</div>
+          <h1>Dashboard Chất lượng Dịch vụ</h1>
+          <p>Theo dõi khối lượng &amp; hiệu suất xử lý yêu cầu khách hàng tại cảng</p>
+        </div>
+      </div>
+      <div class="date-badge">
+        KỲ BÁO CÁO<b>01/07 – 06/07/2026</b>
+        Cập nhật mới nhất: 06/07/2026
+      </div>
+    </div>
+  </header>
+
+  <!-- KPI -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="tag">📞</div>
+      <div class="label">Tổng yêu cầu tiếp nhận</div>
+      <div class="value">108</div>
+      <div class="sub">01/07 – 06/07/2026 · 6 ngày có dữ liệu</div>
+    </div>
+    <div class="kpi">
+      <div class="tag">👥</div>
+      <div class="label">Nhân viên trực ca</div>
+      <div class="value">3</div>
+      <div class="sub">Tấn Đạt (90) · Văn Tuấn (12) · Ngọc Phúc (6)</div>
+    </div>
+    <div class="kpi">
+      <div class="tag">☎️</div>
+      <div class="label">Kênh chiếm ưu thế</div>
+      <div class="value">61%</div>
+      <div class="sub">Hotline (66/108 yêu cầu)</div>
+    </div>
+    <div class="kpi warn">
+      <div class="tag">⏱</div>
+      <div class="label">TB thời gian hỗ trợ gắp Cont</div>
+      <div class="value" style="color:#C81E3A;">37,7 phút</div>
+      <div class="sub" style="color:#C81E3A;font-weight:600;">⚠ Vượt KPI 20 phút — 19/20 Line đang vượt</div>
+    </div>
+  </div>
+
+  <!-- SIGNATURE: RAIL TIMELINE -->
+  <div class="rail-card">
+    <h2>Nhịp tiếp nhận trong ca theo giờ</h2>
+    <div class="rail-sub">Mỗi ô vuông là một yêu cầu (01/07 – 06/07), đặt theo giờ tiếp nhận thực tế trên "đường ray" 24h · di chuột để xem ngày cụ thể · màu theo bộ phận xử lý</div>
+    <div class="rail" id="railChart"></div>
+    <div class="rail-legend">
+      <span><i style="background:#2456C9"></i>CS — Dịch vụ khách hàng</span>
+      <span><i style="background:#0E7A93"></i>OC — Điều phối bãi/cẩu</span>
+      <span><i style="background:#6B3FD1"></i>TVTH — Tư vấn thủ tục hồ sơ</span>
+      <span><i style="background:#B84B06"></i>HQ — Hải quan</span>
+      <span><i style="background:#93A2B1"></i>Chưa phân loại</span>
+    </div>
+  </div>
+
+  <!-- TREND BY DAY -->
+  <div class="grid2b">
+    <div class="card">
+      <h3>Xu hướng số lượng yêu cầu theo ngày</h3>
+      <div class="card-sub">So sánh khối lượng tiếp nhận giữa các ngày đã ghi nhận trong tháng</div>
+      <div class="chart-box"><canvas id="trendChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Cơ cấu bộ phận theo ngày</h3>
+      <div class="card-sub">Tỉ trọng loại yêu cầu mỗi ngày, theo bộ phận xử lý</div>
+      <div class="chart-box"><canvas id="trendStackChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- YARD AREA TIME -->
+  <div class="card" style="margin-bottom:16px;">
+    <h3>Thời gian gắp Cont theo khu vực bãi</h3>
+    <div class="card-sub">Thời gian trung bình điều phối cẩu (phút) tính theo từng Line bãi cụ thể · vạch đứt nét = ngưỡng KPI 20 phút · nhãn trên cột = số lượt ghi nhận · sắp xếp giảm dần</div>
+    <div class="chart-box" style="height:420px;"><canvas id="yardChart"></canvas></div>
+    <div id="yardKpiAlert" style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);"></div>
+  </div>
+
+  <!-- CHARTS ROW 1 -->
+  <div class="grid2">
+    <div class="card">
+      <h3>Phân bổ theo bộ phận xử lý</h3>
+      <div class="card-sub">Cho biết loại yêu cầu nào đang chiếm tải nhiều nhất</div>
+      <div class="chart-box"><canvas id="deptChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Kênh tiếp nhận</h3>
+      <div class="card-sub">Hotline · Điện thoại bàn · Tổng đài 3CX</div>
+      <div class="chart-box"><canvas id="channelChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 2 -->
+  <div class="grid2b">
+    <div class="card">
+      <h3>Top nội dung yêu cầu</h3>
+      <div class="card-sub">Nhóm nội dung lặp lại nhiều nhất trong ngày</div>
+      <div class="chart-box tall"><canvas id="contentChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Khối lượng xử lý theo nhân viên</h3>
+      <div class="card-sub">Số yêu cầu mỗi nhân viên trực ca đã tiếp nhận</div>
+      <div class="chart-box tall"><canvas id="staffChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-card">
+    <h3 style="font-family:'Oswald',sans-serif;font-size:15.5px;color:var(--navy-900);margin:2px 0 2px;">Nhật ký chi tiết yêu cầu</h3>
+    <div class="card-sub" style="margin-bottom:10px;">Toàn bộ 108 lượt ghi nhận từ 01/07 – 06/07/2026, sắp xếp theo thời gian</div>
+    <div style="max-height:480px; overflow-y:auto; border:1px solid var(--line); border-radius:10px;">
+    <table>
+      <thead>
+        <tr>
+          <th class="mono">STT</th>
+          <th class="mono">Ngày</th>
+          <th class="mono">Giờ</th>
+          <th>Nhân viên</th>
+          <th>Kênh</th>
+          <th>Nội dung yêu cầu</th>
+          <th>Bộ phận</th>
+          <th class="mono">SĐT</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <footer>
+    <span>Nguồn: file nhật ký "dịch vụ khách hàng.xlsx" — sheet T07.2026 · Dữ liệu 01/07 – 06/07/2026 · Gửi file cập nhật để dashboard phản ánh thêm các ngày tiếp theo trong tháng.</span>
+  </footer>
+
+</div>
+
+<script>
+const records = [
+  {stt:1, ngay:"01/07", gio:"03:09", nv:"Ngọc Phúc", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"976989955", line:"C10", thoigian:15.0},
+  {stt:2, ngay:"01/07", gio:"07:22", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"908005144", line:"C10", thoigian:40.0},
+  {stt:3, ngay:"01/07", gio:"08:50", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Kiểm tra kế hoạch chuyển Cont về CTL", bp:"Chưa phân loại", sdt:"917999672"},
+  {stt:4, ngay:"01/07", gio:"09:03", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"398982554", line:"A06", thoigian:20.0},
+  {stt:5, ngay:"01/07", gio:"09:06", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"Chưa phân loại", sdt:"911231621"},
+  {stt:6, ngay:"01/07", gio:"09:09", nv:"Tấn Đạt", kenh:"3CX", noidung:"Hỗ trợ hoàn phí chuyển khoản sai", bp:"TVTH", sdt:"345026477"},
+  {stt:7, ngay:"01/07", gio:"09:16", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"398982554", line:"A06", thoigian:60.0},
+  {stt:8, ngay:"01/07", gio:"10:15", nv:"Tấn Đạt", kenh:"3CX", noidung:"Cập nhật thông tin", bp:"TVTH", sdt:"937476660"},
+  {stt:9, ngay:"01/07", gio:"10:21", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"906817746"},
+  {stt:10, ngay:"01/07", gio:"10:28", nv:"Tấn Đạt", kenh:"3CX", noidung:"Cập nhật điều chỉnh hóa đơn", bp:"TVTH", sdt:"943545039"},
+  {stt:11, ngay:"01/07", gio:"10:33", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"906817746"},
+  {stt:12, ngay:"01/07", gio:"15:21", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đăng kí tk e-Port", bp:"CS", sdt:"2836201254"},
+  {stt:13, ngay:"01/07", gio:"15:25", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Kiểm tra Cont soi chiếu", bp:"HQ", sdt:"901558886"},
+  {stt:14, ngay:"01/07", gio:"15:40", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đăng kí tk e-Port", bp:"TVTH", sdt:"2836201254"},
+  {stt:15, ngay:"01/07", gio:"15:52", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"337369722"},
+  {stt:16, ngay:"01/07", gio:"15:52", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"337369722"},
+  {stt:17, ngay:"01/07", gio:"15:52", nv:"Văn Tuấn", kenh:"ĐT bàn", noidung:"Thủ tục hạ cont", bp:"Chưa phân loại", sdt:"337369722"},
+  {stt:18, ngay:"02/07", gio:"15:52", nv:"Văn Tuấn", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"337369722", line:"A01", thoigian:40.0},
+  {stt:19, ngay:"02/07", gio:"03:09", nv:"Ngọc Phúc", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"976989955", line:"C10", thoigian:30.0},
+  {stt:20, ngay:"02/07", gio:"07:22", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"908005144", line:"C10", thoigian:20.0},
+  {stt:21, ngay:"02/07", gio:"08:50", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Kiểm tra kế hoạch chuyển Cont về CTL", bp:"Chưa phân loại", sdt:"917999672"},
+  {stt:22, ngay:"02/07", gio:"09:03", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"398982554", line:"A06", thoigian:10.0},
+  {stt:23, ngay:"02/07", gio:"09:06", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"Chưa phân loại", sdt:"911231621"},
+  {stt:24, ngay:"02/07", gio:"09:09", nv:"Tấn Đạt", kenh:"3CX", noidung:"Hỗ trợ hoàn phí chuyển khoản sai", bp:"TVTH", sdt:"345026477"},
+  {stt:25, ngay:"02/07", gio:"09:16", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"398982554", line:"A06", thoigian:18.0},
+  {stt:26, ngay:"02/07", gio:"10:15", nv:"Tấn Đạt", kenh:"3CX", noidung:"Cập nhật thông tin", bp:"TVTH", sdt:"937476660"},
+  {stt:27, ngay:"02/07", gio:"10:21", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"906817746"},
+  {stt:28, ngay:"02/07", gio:"10:28", nv:"Tấn Đạt", kenh:"3CX", noidung:"Cập nhật điều chỉnh hóa đơn", bp:"TVTH", sdt:"943545039"},
+  {stt:29, ngay:"02/07", gio:"10:33", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"906817746"},
+  {stt:30, ngay:"02/07", gio:"15:21", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đăng kí tk e-Port", bp:"CS", sdt:"2836201254"},
+  {stt:31, ngay:"02/07", gio:"15:25", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Kiểm tra Cont soi chiếu", bp:"HQ", sdt:"901558886"},
+  {stt:32, ngay:"02/07", gio:"15:40", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đăng kí tk e-Port", bp:"TVTH", sdt:"2836201254"},
+  {stt:33, ngay:"02/07", gio:"15:52", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"337369722"},
+  {stt:34, ngay:"02/07", gio:"15:52", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"337369722"},
+  {stt:35, ngay:"02/07", gio:"15:52", nv:"Văn Tuấn", kenh:"ĐT bàn", noidung:"Thủ tục hạ cont", bp:"Chưa phân loại", sdt:"337369722"},
+  {stt:36, ngay:"03/07", gio:"15:52", nv:"Văn Tuấn", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"337369722", line:"A02", thoigian:35.0},
+  {stt:37, ngay:"03/07", gio:"03:09", nv:"Ngọc Phúc", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"976989955", line:"C08", thoigian:21.0},
+  {stt:38, ngay:"03/07", gio:"07:22", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"908005144", line:"C07", thoigian:40.0},
+  {stt:39, ngay:"03/07", gio:"08:50", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Kiểm tra kế hoạch chuyển Cont về CTL", bp:"CS", sdt:"917999672"},
+  {stt:40, ngay:"03/07", gio:"09:03", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"398982554", line:"A02", thoigian:60.0},
+  {stt:41, ngay:"03/07", gio:"09:06", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"HQ", sdt:"911231621"},
+  {stt:42, ngay:"03/07", gio:"09:09", nv:"Tấn Đạt", kenh:"3CX", noidung:"Hỗ trợ hoàn phí chuyển khoản sai", bp:"TVTH", sdt:"345026477"},
+  {stt:43, ngay:"03/07", gio:"09:16", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"398982554", line:"A04", thoigian:10.0},
+  {stt:44, ngay:"03/07", gio:"10:15", nv:"Tấn Đạt", kenh:"3CX", noidung:"Cập nhật thông tin", bp:"TVTH", sdt:"937476660"},
+  {stt:45, ngay:"03/07", gio:"10:21", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"906817746"},
+  {stt:46, ngay:"03/07", gio:"10:28", nv:"Tấn Đạt", kenh:"3CX", noidung:"Cập nhật điều chỉnh hóa đơn", bp:"TVTH", sdt:"943545039"},
+  {stt:47, ngay:"03/07", gio:"10:33", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"906817746"},
+  {stt:48, ngay:"03/07", gio:"15:21", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đăng kí tk e-Port", bp:"CS", sdt:"2836201254"},
+  {stt:49, ngay:"03/07", gio:"15:25", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Kiểm tra Cont soi chiếu", bp:"HQ", sdt:"901558886"},
+  {stt:50, ngay:"03/07", gio:"15:40", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đăng kí tk e-Port", bp:"TVTH", sdt:"2836201254"},
+  {stt:51, ngay:"03/07", gio:"15:52", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"337369722"},
+  {stt:52, ngay:"03/07", gio:"15:52", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"337369722"},
+  {stt:53, ngay:"03/07", gio:"15:52", nv:"Văn Tuấn", kenh:"ĐT bàn", noidung:"Thủ tục hạ cont", bp:"CS", sdt:"337369722"},
+  {stt:54, ngay:"03/07", gio:"15:52", nv:"Văn Tuấn", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"337369722", line:"A10", thoigian:5.0},
+  {stt:55, ngay:"04/07", gio:"03:09", nv:"Ngọc Phúc", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"976989955", line:"C03", thoigian:30.0},
+  {stt:56, ngay:"04/07", gio:"07:22", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"908005144", line:"C05", thoigian:40.0},
+  {stt:57, ngay:"04/07", gio:"08:50", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Kiểm tra kế hoạch chuyển Cont về CTL", bp:"Chưa phân loại", sdt:"917999672"},
+  {stt:58, ngay:"04/07", gio:"09:03", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"398982554", line:"A08", thoigian:55.0},
+  {stt:59, ngay:"04/07", gio:"09:06", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"HQ", sdt:"911231621"},
+  {stt:60, ngay:"04/07", gio:"09:09", nv:"Tấn Đạt", kenh:"3CX", noidung:"Hỗ trợ hoàn phí chuyển khoản sai", bp:"TVTH", sdt:"345026477"},
+  {stt:61, ngay:"04/07", gio:"09:16", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"398982554", line:"A10", thoigian:80.0},
+  {stt:62, ngay:"04/07", gio:"10:15", nv:"Tấn Đạt", kenh:"3CX", noidung:"Cập nhật thông tin", bp:"TVTH", sdt:"937476660"},
+  {stt:63, ngay:"04/07", gio:"10:21", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"906817746"},
+  {stt:64, ngay:"04/07", gio:"10:28", nv:"Tấn Đạt", kenh:"3CX", noidung:"Cập nhật điều chỉnh hóa đơn", bp:"TVTH", sdt:"943545039"},
+  {stt:65, ngay:"04/07", gio:"10:33", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"906817746"},
+  {stt:66, ngay:"04/07", gio:"15:21", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đăng kí tk e-Port", bp:"CS", sdt:"2836201254"},
+  {stt:67, ngay:"04/07", gio:"15:25", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Kiểm tra Cont soi chiếu", bp:"HQ", sdt:"901558886"},
+  {stt:68, ngay:"04/07", gio:"15:40", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đăng kí tk e-Port", bp:"TVTH", sdt:"2836201254"},
+  {stt:69, ngay:"04/07", gio:"15:52", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"337369722"},
+  {stt:70, ngay:"04/07", gio:"15:52", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"337369722"},
+  {stt:71, ngay:"04/07", gio:"15:52", nv:"Văn Tuấn", kenh:"ĐT bàn", noidung:"Thủ tục hạ cont", bp:"CS", sdt:"337369722"},
+  {stt:72, ngay:"04/07", gio:"15:52", nv:"Văn Tuấn", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"337369722", line:"A07", thoigian:67.0},
+  {stt:73, ngay:"05/07", gio:"03:09", nv:"Ngọc Phúc", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"976989955", line:"C07", thoigian:30.0},
+  {stt:74, ngay:"05/07", gio:"07:22", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"908005144", line:"C11", thoigian:40.0},
+  {stt:75, ngay:"05/07", gio:"08:50", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Kiểm tra kế hoạch chuyển Cont về CTL", bp:"CS", sdt:"917999672"},
+  {stt:76, ngay:"05/07", gio:"09:03", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"398982554", line:"A10", thoigian:60.0},
+  {stt:77, ngay:"05/07", gio:"09:06", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"HQ", sdt:"911231621"},
+  {stt:78, ngay:"05/07", gio:"09:09", nv:"Tấn Đạt", kenh:"3CX", noidung:"Hỗ trợ hoàn phí chuyển khoản sai", bp:"TVTH", sdt:"345026477"},
+  {stt:79, ngay:"05/07", gio:"09:16", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"398982554", line:"A11", thoigian:80.0},
+  {stt:80, ngay:"05/07", gio:"10:15", nv:"Tấn Đạt", kenh:"3CX", noidung:"Cập nhật thông tin", bp:"TVTH", sdt:"937476660"},
+  {stt:81, ngay:"05/07", gio:"10:21", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"906817746"},
+  {stt:82, ngay:"05/07", gio:"10:28", nv:"Tấn Đạt", kenh:"3CX", noidung:"Cập nhật điều chỉnh hóa đơn", bp:"TVTH", sdt:"943545039"},
+  {stt:83, ngay:"05/07", gio:"10:33", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"906817746"},
+  {stt:84, ngay:"05/07", gio:"15:21", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đăng kí tk e-Port", bp:"CS", sdt:"2836201254"},
+  {stt:85, ngay:"05/07", gio:"15:25", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Kiểm tra Cont soi chiếu", bp:"HQ", sdt:"901558886"},
+  {stt:86, ngay:"05/07", gio:"15:40", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đăng kí tk e-Port", bp:"TVTH", sdt:"2836201254"},
+  {stt:87, ngay:"05/07", gio:"15:52", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"337369722"},
+  {stt:88, ngay:"05/07", gio:"15:52", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"337369722"},
+  {stt:89, ngay:"05/07", gio:"15:52", nv:"Văn Tuấn", kenh:"ĐT bàn", noidung:"Thủ tục hạ cont", bp:"CS", sdt:"337369722"},
+  {stt:90, ngay:"05/07", gio:"15:52", nv:"Văn Tuấn", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"337369722", line:"B10", thoigian:44.0},
+  {stt:91, ngay:"06/07", gio:"03:09", nv:"Ngọc Phúc", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"976989955", line:"B05", thoigian:30.0},
+  {stt:92, ngay:"06/07", gio:"07:22", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"908005144", line:"B09", thoigian:40.0},
+  {stt:93, ngay:"06/07", gio:"08:50", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Kiểm tra kế hoạch chuyển Cont về CTL", bp:"CS", sdt:"917999672"},
+  {stt:94, ngay:"06/07", gio:"09:03", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"398982554", line:"D05", thoigian:23.0},
+  {stt:95, ngay:"06/07", gio:"09:06", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"HQ", sdt:"911231621"},
+  {stt:96, ngay:"06/07", gio:"09:09", nv:"Tấn Đạt", kenh:"3CX", noidung:"Hỗ trợ hoàn phí chuyển khoản sai", bp:"TVTH", sdt:"345026477"},
+  {stt:97, ngay:"06/07", gio:"09:16", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"398982554", line:"D02", thoigian:35.0},
+  {stt:98, ngay:"06/07", gio:"10:15", nv:"Tấn Đạt", kenh:"3CX", noidung:"Cập nhật thông tin", bp:"TVTH", sdt:"937476660"},
+  {stt:99, ngay:"06/07", gio:"10:21", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"906817746"},
+  {stt:100, ngay:"06/07", gio:"10:28", nv:"Tấn Đạt", kenh:"3CX", noidung:"Cập nhật điều chỉnh hóa đơn", bp:"TVTH", sdt:"943545039"},
+  {stt:101, ngay:"06/07", gio:"10:33", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"906817746"},
+  {stt:102, ngay:"06/07", gio:"15:21", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đăng kí tk e-Port", bp:"CS", sdt:"2836201254"},
+  {stt:103, ngay:"06/07", gio:"15:25", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Kiểm tra Cont soi chiếu", bp:"HQ", sdt:"901558886"},
+  {stt:104, ngay:"06/07", gio:"15:40", nv:"Tấn Đạt", kenh:"Hotline", noidung:"Đăng kí tk e-Port", bp:"TVTH", sdt:"2836201254"},
+  {stt:105, ngay:"06/07", gio:"15:52", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"337369722"},
+  {stt:106, ngay:"06/07", gio:"15:52", nv:"Tấn Đạt", kenh:"3CX", noidung:"Đối chiếu thông quan", bp:"CS", sdt:"337369722"},
+  {stt:107, ngay:"06/07", gio:"15:52", nv:"Văn Tuấn", kenh:"ĐT bàn", noidung:"Thủ tục hạ cont", bp:"CS", sdt:"337369722"},
+  {stt:108, ngay:"06/07", gio:"15:52", nv:"Văn Tuấn", kenh:"Hotline", noidung:"Hỗ trợ gắp Cont", bp:"OC", sdt:"337369722", line:"A13", thoigian:53.0}
+];
+
+const deptColor = {
+  "CS":"#2456C9", "OC":"#0E7A93", "TVTH":"#6B3FD1", "HQ":"#B84B06", "Chưa phân loại":"#93A2B1"
+};
+const pillClass = {"CS":"pill-CS","OC":"pill-OC","TVTH":"pill-TVTH","HQ":"pill-HQ","Chưa phân loại":"pill-Chua"};
+
+// ---- TABLE ----
+const tbody = document.getElementById('tableBody');
+records.forEach(r=>{
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td class="mono">${String(r.stt).padStart(2,'0')}</td>
+    <td class="mono">${r.ngay}</td>
+    <td class="mono">${r.gio}</td>
+    <td>${r.nv}</td>
+    <td>${r.kenh}</td>
+    <td>${r.noidung}</td>
+    <td><span class="pill ${pillClass[r.bp]}">${r.bp}</span></td>
+    <td class="mono">${r.sdt}</td>`;
+  tbody.appendChild(tr);
+});
+
+// ---- RAIL TIMELINE ----
+const rail = document.getElementById('railChart');
+const trackWidth = rail.clientWidth || 1150;
+const track = document.createElement('div');
+track.className = 'rail-track';
+rail.appendChild(track);
+for(let h=0; h<=24; h+=3){
+  const lbl = document.createElement('div');
+  lbl.className = 'rail-hour';
+  lbl.style.left = (h/24*100)+'%';
+  lbl.textContent = String(h).padStart(2,'0')+':00';
+  rail.appendChild(lbl);
+}
+records.forEach(r=>{
+  const [hh,mm] = r.gio.split(':').map(Number);
+  const pct = ((hh + mm/60)/24)*100;
+  const dot = document.createElement('div');
+  dot.className = 'rail-dot';
+  dot.style.left = pct+'%';
+  dot.style.background = deptColor[r.bp];
+  dot.title = `${r.ngay} ${r.gio} · ${r.nv} · ${r.noidung} (${r.bp})`;
+  rail.appendChild(dot);
+});
+
+// ---- Chart.js defaults ----
+Chart.defaults.font.family = "'Inter',sans-serif";
+Chart.defaults.color = '#5B6B7C';
+if (window.ChartDataLabels) {
+  Chart.register(window.ChartDataLabels);
+  Chart.defaults.set('plugins.datalabels', { display:false });
+}
+
+// Yard area average handling time — per specific yard Line, sorted descending
+const KPI_THRESHOLD = 20; // phút
+const yardMap = {};
+records.forEach(r=>{
+  if(r.line && r.thoigian!=null){
+    if(!yardMap[r.line]) yardMap[r.line] = [];
+    yardMap[r.line].push(r.thoigian);
+  }
+});
+const yardEntries = Object.keys(yardMap).map(k=>({
+  line:k,
+  avg: yardMap[k].reduce((a,b)=>a+b,0)/yardMap[k].length,
+  count: yardMap[k].length
+})).sort((a,b)=> b.avg - a.avg);
+
+function severityColor(avg){
+  if(avg >= KPI_THRESHOLD*3) return '#C81E3A';      // nghiêm trọng: ≥60 phút
+  if(avg >= KPI_THRESHOLD*2) return '#E8630A';       // đáng chú ý: 40–59 phút
+  if(avg > KPI_THRESHOLD)    return '#F2B705';        // nhẹ: vượt nhưng dưới 40 phút
+  return '#1E9E6B';                                   // đạt KPI
+}
+function severityLabel(avg){
+  if(avg >= KPI_THRESHOLD*3) return 'Nghiêm trọng';
+  if(avg >= KPI_THRESHOLD*2) return 'Đáng chú ý';
+  if(avg > KPI_THRESHOLD)    return 'Nhẹ';
+  return 'Đạt KPI';
+}
+
+const kpiLinePlugin = {
+  id:'kpiLine',
+  afterDraw(chart){
+    const {ctx, scales:{x, y}} = chart;
+    const xPix = x.getPixelForValue(KPI_THRESHOLD);
+    ctx.save();
+    ctx.strokeStyle = '#1C2B3A';
+    ctx.setLineDash([5,4]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(xPix, y.top);
+    ctx.lineTo(xPix, y.bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#1C2B3A';
+    ctx.font = "600 10.5px 'IBM Plex Mono', monospace";
+    ctx.fillText('KPI 20p', xPix + 6, y.top + 10);
+    ctx.restore();
+  }
+};
+
+new Chart(document.getElementById('yardChart'), {
+  type:'bar',
+  data:{
+    labels: yardEntries.map(e=> 'Line ' + e.line),
+    datasets:[{
+      data: yardEntries.map(e=>e.avg),
+      backgroundColor: yardEntries.map(e=>severityColor(e.avg)),
+      borderRadius:6, maxBarThickness:22
+    }]
+  },
+  plugins:[kpiLinePlugin],
+  options:{
+    indexAxis:'y',
+    plugins:{
+      legend:{display:false},
+      datalabels:{
+        display:true, anchor:'end', align:'right', color:'#5B6B7C', font:{size:10.5, weight:600},
+        formatter:(v,ctx)=> v.toFixed(0)+'p (n='+yardEntries[ctx.dataIndex].count+')'
+      }
+    },
+    layout:{padding:{right:64}},
+    scales:{
+      x:{beginAtZero:true, title:{display:true,text:'Phút (trung bình)',font:{size:11}}, grid:{color:'#EEF2F6'}},
+      y:{grid:{display:false}, ticks:{font:{family:"'IBM Plex Mono',monospace", size:11}}}
+    }
+  }
+});
+
+// ---- KPI breach alert panel ----
+const alertHost = document.getElementById('yardKpiAlert');
+if(alertHost){
+  const overKpi = yardEntries.filter(e=>e.avg > KPI_THRESHOLD);
+  const tiers = [
+    {key:'Nghiêm trọng', min:KPI_THRESHOLD*3, color:'#C81E3A', bg:'#FBE4E8'},
+    {key:'Đáng chú ý', min:KPI_THRESHOLD*2, color:'#B84B06', bg:'#FCE1CE'},
+    {key:'Nhẹ', min:KPI_THRESHOLD, color:'#8A6D00', bg:'#FCF3CD'}
+  ];
+  let html = `<div style="font-size:12.5px;color:#C81E3A;font-weight:700;margin-bottom:10px;">
+    ⚠ ${overKpi.length}/${yardEntries.length} Line đang vượt ngưỡng KPI 20 phút</div>`;
+  tiers.forEach(t=>{
+    const items = overKpi.filter(e => e.avg >= t.min && (t.key!=='Đáng chú ý' || e.avg < KPI_THRESHOLD*3) && (t.key!=='Nhẹ' || e.avg < KPI_THRESHOLD*2));
+    if(items.length===0) return;
+    html += `<div style="margin-bottom:8px;">
+      <span style="display:inline-block;background:${t.bg};color:${t.color};font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;margin-bottom:5px;">${t.key} (≥${t.min}p)</span>
+      <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.7;">
+        ${items.map(e=>`<b style="color:${t.color};font-family:'IBM Plex Mono',monospace;">Line ${e.line}</b> — ${e.avg.toFixed(0)} phút (n=${e.count})`).join(' &nbsp;·&nbsp; ')}
+      </div></div>`;
+  });
+  alertHost.innerHTML = html;
+}
+
+// Trend by day (total volume)
+const dayCounts = {};
+records.forEach(r=> dayCounts[r.ngay] = (dayCounts[r.ngay]||0)+1);
+const dayLabels = Object.keys(dayCounts);
+new Chart(document.getElementById('trendChart'), {
+  type:'bar',
+  data:{
+    labels:dayLabels,
+    datasets:[{data:dayLabels.map(d=>dayCounts[d]), backgroundColor:'#17A9C9', borderRadius:6, maxBarThickness:70}]
+  },
+  options:{
+    plugins:{legend:{display:false}},
+    scales:{ y:{beginAtZero:true, ticks:{stepSize:2}, grid:{color:'#EEF2F6'}}, x:{grid:{display:false}} }
+  }
+});
+
+// Stacked dept composition by day
+const deptListForStack = Object.keys(deptColor);
+const stackData = {};
+deptListForStack.forEach(d=> stackData[d] = dayLabels.map(day=>
+  records.filter(r=>r.ngay===day && r.bp===d).length
+));
+new Chart(document.getElementById('trendStackChart'), {
+  type:'bar',
+  data:{
+    labels:dayLabels,
+    datasets:deptListForStack.map(d=>({
+      label:d, data:stackData[d], backgroundColor:deptColor[d], borderRadius:4, maxBarThickness:70
+    }))
+  },
+  options:{
+    plugins:{legend:{position:'bottom', labels:{boxWidth:10, padding:12, font:{size:11}}}},
+    scales:{
+      y:{beginAtZero:true, stacked:true, ticks:{stepSize:2}, grid:{color:'#EEF2F6'}},
+      x:{stacked:true, grid:{display:false}}
+    }
+  }
+});
+
+// Dept donut
+const deptCounts = {};
+records.forEach(r=> deptCounts[r.bp] = (deptCounts[r.bp]||0)+1);
+new Chart(document.getElementById('deptChart'), {
+  type:'doughnut',
+  data:{
+    labels:Object.keys(deptCounts),
+    datasets:[{data:Object.values(deptCounts), backgroundColor:Object.keys(deptCounts).map(k=>deptColor[k]), borderColor:'#fff', borderWidth:3}]
+  },
+  options:{
+    cutout:'62%',
+    plugins:{legend:{position:'bottom', labels:{boxWidth:10, padding:14, font:{size:11}}}}
+  }
+});
+
+// Channel bar
+const chanCounts = {};
+records.forEach(r=> chanCounts[r.kenh] = (chanCounts[r.kenh]||0)+1);
+new Chart(document.getElementById('channelChart'), {
+  type:'bar',
+  data:{
+    labels:Object.keys(chanCounts),
+    datasets:[{data:Object.values(chanCounts), backgroundColor:'#17A9C9', borderRadius:6, maxBarThickness:46}]
+  },
+  options:{
+    plugins:{legend:{display:false}},
+    scales:{ y:{beginAtZero:true, ticks:{stepSize:2}, grid:{color:'#EEF2F6'}}, x:{grid:{display:false}} }
+  }
+});
+
+// Content horizontal bar
+const contentCounts = {};
+records.forEach(r=> contentCounts[r.noidung] = (contentCounts[r.noidung]||0)+1);
+const sortedContent = Object.entries(contentCounts).sort((a,b)=>b[1]-a[1]);
+new Chart(document.getElementById('contentChart'), {
+  type:'bar',
+  data:{
+    labels:sortedContent.map(d=>d[0]),
+    datasets:[{data:sortedContent.map(d=>d[1]), backgroundColor:'#E8630A', borderRadius:5, maxBarThickness:18}]
+  },
+  options:{
+    indexAxis:'y',
+    plugins:{legend:{display:false}},
+    scales:{ x:{beginAtZero:true, ticks:{stepSize:1}, grid:{color:'#EEF2F6'}}, y:{grid:{display:false}, ticks:{font:{size:11}}} }
+  }
+});
+
+// Staff bar
+const staffCounts = {};
+records.forEach(r=> staffCounts[r.nv] = (staffCounts[r.nv]||0)+1);
+new Chart(document.getElementById('staffChart'), {
+  type:'bar',
+  data:{
+    labels:Object.keys(staffCounts),
+    datasets:[{data:Object.values(staffCounts), backgroundColor:'#0A2540', borderRadius:6, maxBarThickness:60}]
+  },
+  options:{
+    plugins:{legend:{display:false}},
+    scales:{ y:{beginAtZero:true, ticks:{stepSize:2}, grid:{color:'#EEF2F6'}}, x:{grid:{display:false}} }
+  }
+});
+</script>
+</body>
+</html>
